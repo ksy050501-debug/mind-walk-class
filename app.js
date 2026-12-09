@@ -1,3 +1,4 @@
+import {readings,readingHtml} from "./readings.js";
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.18.0/firebase-app.js';
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from 'https://www.gstatic.com/firebasejs/12.18.0/firebase-auth.js';
 import { getFirestore, doc, getDoc, getDocFromServer, setDoc, updateDoc, deleteField, deleteDoc, collection, query, where, getDocs } from 'https://www.gstatic.com/firebasejs/12.18.0/firebase-firestore.js';
@@ -213,5 +214,12 @@ const backToLoginBeforeLocal=$('#backToLogin').onclick;
 $('#backToLogin').onclick=async()=>{const count=auth.currentUser?unsentIndexes().length:0;if(count&&!confirm(`선생님께 보내지 않은 기록이 ${count}개 있어요.\n보내지 않으면 이 폰에만 남아요. 그래도 나갈까요?`))return;await backToLoginBeforeLocal()};
 const resetFromBeforeLocal=resetFrom;
 resetFrom=function(index){serverEntries=serverEntries.map((entry,i)=>i<index?entry:null);resetFromBeforeLocal(index)};
+
+// Reading list (2026-12): every checkpoint shows a short reading first; the question appears after "다 읽었어요".
+function prepareCheckpointReading(){const i=Number($('#checkNo').textContent)-1;if(!readings[i])return;$('#checkReading').innerHTML=readingHtml(i);$('#questionStep').classList.add('hide');$('#showQuestion').classList.remove('hide');$('#checkpoint .dialog').scrollTop=0}
+new MutationObserver(prepareCheckpointReading).observe($('#checkNo'),{childList:true,characterData:true,subtree:true});
+$('#showQuestion').onclick=()=>{$('#showQuestion').classList.add('hide');$('#questionStep').classList.remove('hide');$('#confirmCheckpoint').focus()};
+function prepareJournalReading(){const i=Number($('#lessonNo').textContent)-1;$('#journalReading').classList.toggle('hide',!readings[i]);if(!readings[i])return;$('#journalReadingBody').innerHTML=readingHtml(i);$('#journalReading').open=false}
+new MutationObserver(prepareJournalReading).observe($('#lessonNo'),{childList:true,characterData:true,subtree:true});
 
 await signOut(auth).catch(()=>{});await signOut(teacherAuth).catch(()=>{});state=freshState();render();startClock();
